@@ -15199,12 +15199,9 @@ var di = class extends ai {
     initConnect() {
       ;(this.disconnect(!0),
         clearTimeout(this.connectTimeoutId),
-        (this.connectTimeoutId = setTimeout(
-          () => {
-            this.connectErrorHandler(Error(`EventSource connect took too long.`))
-          },
-          this.maxConnectTimeout,
-        )),
+        (this.connectTimeoutId = setTimeout(() => {
+          this.connectErrorHandler(Error(`EventSource connect took too long.`))
+        }, this.maxConnectTimeout)),
         (this.eventSource = new EventSource(this.client.buildURL(`/api/realtime`))),
         (this.eventSource.onerror = (e) => {
           this.connectErrorHandler(Error(`Failed to establish realtime connection.`))
@@ -15246,12 +15243,9 @@ var di = class extends ai {
         this.predefinedReconnectIntervals[this.reconnectAttempts] ||
         this.predefinedReconnectIntervals[this.predefinedReconnectIntervals.length - 1]
       ;(this.reconnectAttempts++,
-        (this.reconnectTimeoutId = setTimeout(
-          () => {
-            this.initConnect()
-          },
-          t,
-        )))
+        (this.reconnectTimeoutId = setTimeout(() => {
+          this.initConnect()
+        }, t)))
     }
     disconnect(e = !1) {
       if (
@@ -15722,14 +15716,12 @@ var hi = class extends fi {
       )
   }
   async unlinkExternalAuth(e, t, n) {
-    let r = await this.client
-      .collection(`_externalAuths`)
-      .getFirstListItem(
-        this.client.filter(`recordRef = {:recordId} && provider = {:provider}`, {
-          recordId: e,
-          provider: t,
-        }),
-      )
+    let r = await this.client.collection(`_externalAuths`).getFirstListItem(
+      this.client.filter(`recordRef = {:recordId} && provider = {:provider}`, {
+        recordId: e,
+        provider: t,
+      }),
+    )
     return this.client
       .collection(`_externalAuths`)
       .delete(r.id, n)
@@ -41882,43 +41874,41 @@ function Wq() {
                       })
                     : (0, R.jsx)(`div`, {
                         className: `divide-y`,
-                        children: e.servers
-                          .slice(0, 6)
-                          .map((e) =>
-                            (0, R.jsxs)(
-                              `div`,
-                              {
-                                className: `p-4 flex items-center justify-between`,
-                                children: [
-                                  (0, R.jsxs)(`div`, {
-                                    className: `space-y-0.5`,
-                                    children: [
-                                      (0, R.jsx)(`p`, {
-                                        className: `font-semibold text-sm text-foreground`,
-                                        children: e.name,
-                                      }),
-                                      (0, R.jsx)(`p`, {
-                                        className: `text-xs text-muted-foreground`,
-                                        children: `Servidor sincronizado`,
-                                      }),
-                                    ],
-                                  }),
-                                  (0, R.jsxs)(Z, {
-                                    variant: `default`,
-                                    className:
-                                      e.is_online === !1
-                                        ? `bg-muted text-foreground gap-1 text-[11px]`
-                                        : `bg-cyan-500 text-black gap-1 text-[11px]`,
-                                    children: [
-                                      (0, R.jsx)(tl, { className: `size-3` }),
-                                      e.is_online === !1 ? `Offline` : `Online`,
-                                    ],
-                                  }),
-                                ],
-                              },
-                              e.id,
-                            ),
+                        children: e.servers.slice(0, 6).map((e) =>
+                          (0, R.jsxs)(
+                            `div`,
+                            {
+                              className: `p-4 flex items-center justify-between`,
+                              children: [
+                                (0, R.jsxs)(`div`, {
+                                  className: `space-y-0.5`,
+                                  children: [
+                                    (0, R.jsx)(`p`, {
+                                      className: `font-semibold text-sm text-foreground`,
+                                      children: e.name,
+                                    }),
+                                    (0, R.jsx)(`p`, {
+                                      className: `text-xs text-muted-foreground`,
+                                      children: `Servidor sincronizado`,
+                                    }),
+                                  ],
+                                }),
+                                (0, R.jsxs)(Z, {
+                                  variant: `default`,
+                                  className:
+                                    e.is_online === !1
+                                      ? `bg-muted text-foreground gap-1 text-[11px]`
+                                      : `bg-cyan-500 text-black gap-1 text-[11px]`,
+                                  children: [
+                                    (0, R.jsx)(tl, { className: `size-3` }),
+                                    e.is_online === !1 ? `Offline` : `Online`,
+                                  ],
+                                }),
+                              ],
+                            },
+                            e.id,
                           ),
+                        ),
                       }),
               }),
             ],
@@ -42062,44 +42052,42 @@ function Wq() {
                       className: `py-6 text-center text-xs text-muted-foreground`,
                       children: `Nenhum evento de auditoria registrado ainda.`,
                     }),
-                  e.logs
-                    .slice(0, 6)
-                    .map((e) =>
-                      (0, R.jsxs)(
-                        `div`,
-                        {
-                          className: `flex items-start gap-3 rounded-lg px-2 py-2 hover:bg-muted/50`,
-                          children: [
-                            (0, R.jsx)(`span`, {
-                              className: `mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary`,
-                              children: (0, R.jsx)(tl, {
-                                className: `size-3.5`,
-                                'aria-hidden': `true`,
+                  e.logs.slice(0, 6).map((e) =>
+                    (0, R.jsxs)(
+                      `div`,
+                      {
+                        className: `flex items-start gap-3 rounded-lg px-2 py-2 hover:bg-muted/50`,
+                        children: [
+                          (0, R.jsx)(`span`, {
+                            className: `mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary`,
+                            children: (0, R.jsx)(tl, {
+                              className: `size-3.5`,
+                              'aria-hidden': `true`,
+                            }),
+                          }),
+                          (0, R.jsxs)(`div`, {
+                            className: `min-w-0 flex-1`,
+                            children: [
+                              (0, R.jsx)(`p`, {
+                                className: `truncate text-xs font-medium text-foreground`,
+                                children: e.action,
                               }),
-                            }),
-                            (0, R.jsxs)(`div`, {
-                              className: `min-w-0 flex-1`,
-                              children: [
-                                (0, R.jsx)(`p`, {
-                                  className: `truncate text-xs font-medium text-foreground`,
-                                  children: e.action,
-                                }),
-                                (0, R.jsxs)(`p`, {
-                                  className: `truncate text-[11px] text-muted-foreground`,
-                                  children: [
-                                    e.details || `—`,
-                                    ` •`,
-                                    ` `,
-                                    e.created ? new Date(e.created).toLocaleString(`pt-BR`) : ``,
-                                  ],
-                                }),
-                              ],
-                            }),
-                          ],
-                        },
-                        e.id,
-                      ),
+                              (0, R.jsxs)(`p`, {
+                                className: `truncate text-[11px] text-muted-foreground`,
+                                children: [
+                                  e.details || `—`,
+                                  ` •`,
+                                  ` `,
+                                  e.created ? new Date(e.created).toLocaleString(`pt-BR`) : ``,
+                                ],
+                              }),
+                            ],
+                          }),
+                        ],
+                      },
+                      e.id,
                     ),
+                  ),
                 ],
               }),
             ],
@@ -42140,45 +42128,43 @@ function Wq() {
                       className: `py-6 text-center text-xs text-muted-foreground`,
                       children: `Nenhum pagamento confirmado ainda.`,
                     }),
-                  e.payments
-                    .slice(0, 6)
-                    .map((e) =>
-                      (0, R.jsxs)(
-                        `div`,
-                        {
-                          className: `flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50`,
-                          children: [
-                            (0, R.jsx)(`span`, {
-                              className: `flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400`,
-                              children: (0, R.jsx)(Jl, {
-                                className: `size-3.5`,
-                                'aria-hidden': `true`,
+                  e.payments.slice(0, 6).map((e) =>
+                    (0, R.jsxs)(
+                      `div`,
+                      {
+                        className: `flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50`,
+                        children: [
+                          (0, R.jsx)(`span`, {
+                            className: `flex size-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400`,
+                            children: (0, R.jsx)(Jl, {
+                              className: `size-3.5`,
+                              'aria-hidden': `true`,
+                            }),
+                          }),
+                          (0, R.jsxs)(`div`, {
+                            className: `min-w-0 flex-1`,
+                            children: [
+                              (0, R.jsx)(`p`, {
+                                className: `truncate text-xs font-medium text-foreground`,
+                                children: e.payer_name || `Cliente`,
                               }),
-                            }),
-                            (0, R.jsxs)(`div`, {
-                              className: `min-w-0 flex-1`,
-                              children: [
-                                (0, R.jsx)(`p`, {
-                                  className: `truncate text-xs font-medium text-foreground`,
-                                  children: e.payer_name || `Cliente`,
-                                }),
-                                (0, R.jsx)(`p`, {
-                                  className: `truncate text-[11px] text-muted-foreground`,
-                                  children: e.confirmed_at
-                                    ? new Date(e.confirmed_at).toLocaleString(`pt-BR`)
-                                    : `—`,
-                                }),
-                              ],
-                            }),
-                            (0, R.jsx)(`span`, {
-                              className: `text-xs font-bold tabular-nums text-emerald-400`,
-                              children: Rq(e.amount || 0),
-                            }),
-                          ],
-                        },
-                        e.id,
-                      ),
+                              (0, R.jsx)(`p`, {
+                                className: `truncate text-[11px] text-muted-foreground`,
+                                children: e.confirmed_at
+                                  ? new Date(e.confirmed_at).toLocaleString(`pt-BR`)
+                                  : `—`,
+                              }),
+                            ],
+                          }),
+                          (0, R.jsx)(`span`, {
+                            className: `text-xs font-bold tabular-nums text-emerald-400`,
+                            children: Rq(e.amount || 0),
+                          }),
+                        ],
+                      },
+                      e.id,
                     ),
+                  ),
                 ],
               }),
             ],
@@ -49081,13 +49067,11 @@ function m$() {
     ),
     T = (0, S.useMemo)(
       () =>
-        v
-          .slice(0, 8)
-          .map((e) => ({
-            name: e.reseller.username,
-            Faturado: Number(e.totalBilled.toFixed(2)),
-            Recebido: Number(e.totalPaid.toFixed(2)),
-          })),
+        v.slice(0, 8).map((e) => ({
+          name: e.reseller.username,
+          Faturado: Number(e.totalBilled.toFixed(2)),
+          Recebido: Number(e.totalPaid.toFixed(2)),
+        })),
       [v],
     ),
     E = (0, S.useMemo)(() => {
@@ -52844,15 +52828,13 @@ async function t0(e) {
   return await z.send(`${e0}/chat`, { method: `POST`, body: e })
 }
 async function n0(e) {
-  return await z
-    .collection(`agent_messages`)
-    .create({
-      conversation_id: e.conversation_id,
-      role: `human_agent`,
-      kind: `TEXT`,
-      content: e.content,
-      author_name: `Atendente`,
-    })
+  return await z.collection(`agent_messages`).create({
+    conversation_id: e.conversation_id,
+    role: `human_agent`,
+    kind: `TEXT`,
+    content: e.content,
+    author_name: `Atendente`,
+  })
 }
 async function r0() {
   return (await z.send(`${e0}/conversations`, { method: `GET` })).conversations || []

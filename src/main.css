@@ -17,7 +17,7 @@
 
     /* Paper & Citrus Editorial palette */
     /* Background: #FAF4EA -> 38 62% 95% */
-    --background: 38 62% 95%;
+    --background: 37.7 40.2% 21%;
     /* Ink foreground: #1E2B26 -> 157 18% 14% */
     --foreground: 157 18% 14%;
 
@@ -29,7 +29,7 @@
     --popover-foreground: 157 18% 14%;
 
     /* Citrus primary: #F2A03D -> 33 87% 59% */
-    --primary: 33 87% 59%;
+    --primary: 0 0% 0%;
     --primary-foreground: 157 18% 12%;
 
     /* Paper warm secondary: #F4EAD8 -> 39 56% 90% */
@@ -41,7 +41,7 @@
     --muted-foreground: 155 7% 39%;
 
     /* Citrus light accent: #FCE8CF -> 35 88% 90% */
-    --accent: 35 88% 90%;
+    --accent: 240 6.2% 31.4%;
     --accent-foreground: 157 18% 14%;
 
     /* Error / Destructive: #C0402E */
@@ -53,7 +53,7 @@
     --input: 36 38% 82%;
     --ring: 33 87% 59%;
 
-    --radius: 0.75rem;
+    --radius: 2rem;
 
     --sidebar-background: 0 0% 98%;
 
