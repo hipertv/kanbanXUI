@@ -2,98 +2,68 @@
 // No upstream requests are executed here.
 
 routerAdd('GET', '/backend/v1/xui/panels', (e) => {
-
   if (!e.auth) {
     return e.json(401, {
       success: false,
-      message: 'Autenticacao obrigatoria'
+      message: 'Autenticacao obrigatoria',
     })
   }
 
-  if (
-    e.auth.collection().name !== 'users' ||
-    e.auth.id !== 'u4xy37nvq6o4gpz'
-  ) {
+  if (e.auth.collection().name !== 'users' || e.auth.id !== 'u4xy37nvq6o4gpz') {
     return e.json(403, {
       success: false,
-      message: 'Acesso restrito ao administrador'
+      message: 'Acesso restrito ao administrador',
     })
   }
 
-  e.response.header().set(
-    'Cache-Control', 'no-store'
-  )
+  e.response.header().set('Cache-Control', 'no-store')
 
-  const records = e.app.findRecordsByFilter(
-    'xui_panels',
-    '',
-    '-created',
-    100,
-    0
-  )
+  const records = e.app.findRecordsByFilter('xui_panels', '', '-created', 100, 0)
 
   const panels = records.map((record) => ({
     id: record.id,
     name: record.getString('name'),
     apiType: record.getString('api_type'),
-    masterUsername:
-      record.getString('master_username'),
-    hasCredentials:
-      !!record.getString('credential_ref'),
-    version:
-      record.getString('xui_version'),
-    build:
-      record.getString('xui_build'),
-    status:
-      record.getString('connection_status'),
-    enabled:
-      record.getBool('enabled'),
-    autoSyncEnabled:
-      record.getBool('auto_sync_enabled'),
-    lastVerifiedAt:
-      record.getString('last_verified_at')
+    masterUsername: record.getString('master_username'),
+    hasCredentials: !!record.getString('credential_ref'),
+    version: record.getString('xui_version'),
+    build: record.getString('xui_build'),
+    status: record.getString('connection_status'),
+    enabled: record.getBool('enabled'),
+    autoSyncEnabled: record.getBool('auto_sync_enabled'),
+    lastVerifiedAt: record.getString('last_verified_at'),
   }))
 
   return e.json(200, {
     success: true,
-    data: panels
+    data: panels,
   })
-
 })
-
 
 routerAdd(
   'POST',
   '/backend/v1/xui/panels/create',
   (e) => {
-
-    e.response.header().set(
-      'Cache-Control', 'no-store'
-    )
+    e.response.header().set('Cache-Control', 'no-store')
 
     if (!e.auth) {
       return e.json(401, {
         success: false,
-        code: 'AUTHENTICATION_REQUIRED'
+        code: 'AUTHENTICATION_REQUIRED',
       })
     }
 
-    if (
-      e.auth.collection().name !== 'users' ||
-      e.auth.id !== "u4xy37nvq6o4gpz"
-    ) {
+    if (e.auth.collection().name !== 'users' || e.auth.id !== 'u4xy37nvq6o4gpz') {
       return e.json(403, {
         success: false,
-        code: 'ACCESS_DENIED'
+        code: 'ACCESS_DENIED',
       })
     }
 
     let body
 
     try {
-
       body = new DynamicModel({
-
         name: '',
         endpoint: '',
         apiKey: '',
@@ -124,39 +94,25 @@ routerAdd(
         allowMultiServer: false,
 
         maxClientConnections: 0,
-        maxServerClients: 0
-
+        maxServerClients: 0,
       })
 
       e.bindBody(body)
-
     } catch (_) {
-
       return e.json(400, {
         success: false,
-        code: 'INVALID_CONFIGURATION'
+        code: 'INVALID_CONFIGURATION',
       })
-
     }
 
     try {
+      const registration = require(__hooks + '/xui_registration.js')
 
-      const registration = require(
-        __hooks + '/xui_registration.js'
-      )
-
-      const result =
-        registration.registerPanel(
-          e.app,
-          body
-        )
+      const result = registration.registerPanel(e.app, body)
 
       return e.json(201, result)
-
     } catch (error) {
-
       const allowed = [
-
         'INVALID_CONFIGURATION',
         'INVALID_ENDPOINT',
         'INVALID_DNS',
@@ -164,24 +120,20 @@ routerAdd(
         'GROUP_NOT_CONFIRMED',
         'CONNECTION_NOT_VERIFIED',
         'PROXY_NOT_IMPLEMENTED',
-        'DUPLICATE_PANEL'
-
+        'DUPLICATE_PANEL',
       ]
 
       const message = String(error)
 
-      const code = allowed.find(item =>
-        message === item ||
-        message === 'Error: ' + item
-      ) || 'PANEL_CREATE_FAILED'
+      const code =
+        allowed.find((item) => message === item || message === 'Error: ' + item) ||
+        'PANEL_CREATE_FAILED'
 
       return e.json(400, {
         success: false,
-        code: code
+        code: code,
       })
-
     }
-
   },
-  $apis.bodyLimit(65536)
+  $apis.bodyLimit(65536),
 )

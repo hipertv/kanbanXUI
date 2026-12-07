@@ -1,1 +1,190 @@
-{"counts": {"users": 2, "clients": 3, "resellers": 2, "plans": 2, "servers": 2, "invoices": 2, "payments": 1, "expenses": 1, "settings": 1, "ai_settings": 1, "agent_conversations": 0, "agent_messages": 0, "crm_leads": 0, "audit_logs": 11}, "rules": [["_authOrigins", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", null, null, "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId"], ["_externalAuths", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", null, null, "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId"], ["_mfas", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", null, null, null], ["_otps", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId", null, null, null], ["_superusers", null, null, null, null, null], ["agent_conversations", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["agent_messages", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["ai_settings", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["audit_logs", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", null, null], ["clients", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["contacts", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["crm_leads", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["expenses", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["invoices", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["lead_interactions", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["local_ai_agents", null, null, null, null, null], ["payments", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["plans", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["resellers", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["sdr_logs", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["servers", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["settings", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\"", "@request.auth.id = \"u4xy37nvq6o4gpz\""], ["users", "@request.auth.id = \"u4xy37nvq6o4gpz\" && id = @request.auth.id", "@request.auth.id = \"u4xy37nvq6o4gpz\" && id = @request.auth.id", null, null, null]]}
+{
+  "counts": {
+    "users": 2,
+    "clients": 3,
+    "resellers": 2,
+    "plans": 2,
+    "servers": 2,
+    "invoices": 2,
+    "payments": 1,
+    "expenses": 1,
+    "settings": 1,
+    "ai_settings": 1,
+    "agent_conversations": 0,
+    "agent_messages": 0,
+    "crm_leads": 0,
+    "audit_logs": 11
+  },
+  "rules": [
+    [
+      "_authOrigins",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      null,
+      null,
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId"
+    ],
+    [
+      "_externalAuths",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      null,
+      null,
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId"
+    ],
+    [
+      "_mfas",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      null,
+      null,
+      null
+    ],
+    [
+      "_otps",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      "@request.auth.id != '' && recordRef = @request.auth.id && collectionRef = @request.auth.collectionId",
+      null,
+      null,
+      null
+    ],
+    ["_superusers", null, null, null, null, null],
+    [
+      "agent_conversations",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "agent_messages",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "ai_settings",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "audit_logs",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      null,
+      null
+    ],
+    [
+      "clients",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "contacts",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "crm_leads",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "expenses",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "invoices",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "lead_interactions",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    ["local_ai_agents", null, null, null, null, null],
+    [
+      "payments",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "plans",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "resellers",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "sdr_logs",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "servers",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "settings",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    ],
+    [
+      "users",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\" && id = @request.auth.id",
+      "@request.auth.id = \"u4xy37nvq6o4gpz\" && id = @request.auth.id",
+      null,
+      null,
+      null
+    ]
+  ]
+}

@@ -11,7 +11,7 @@
 routerAdd('POST', '/backend/v1/sdr/lead-message', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   // (o núcleo A ATUALIZA entra via aiAaHandleMessage abaixo)
@@ -236,7 +236,7 @@ routerAdd('POST', '/backend/v1/sdr/lead-message', (c) => {
 routerAdd('POST', '/backend/v1/sdr/lead-convert', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   const authRecord = c.auth

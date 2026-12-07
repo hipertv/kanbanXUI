@@ -6,696 +6,450 @@
  */
 
 function fail(code) {
-    throw new Error(code)
+  throw new Error(code)
 }
 
 function authorize(auth, administratorId) {
-
-    if (
-        !auth ||
-        typeof administratorId !== 'string' ||
-        !administratorId ||
-        auth.collection().name !== 'users' ||
-        auth.id !== administratorId
-    ) {
-        fail('ACCESS_DENIED')
-    }
+  if (
+    !auth ||
+    typeof administratorId !== 'string' ||
+    !administratorId ||
+    auth.collection().name !== 'users' ||
+    auth.id !== administratorId
+  ) {
+    fail('ACCESS_DENIED')
+  }
 }
 
 function validId(value) {
-
-    return (
-        typeof value === 'string' &&
-        /^[A-Za-z0-9_-]{1,64}$/.test(value)
-    )
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value)
 }
 
 function remoteId(value) {
-
-    return (
-        typeof value === 'string' &&
-        /^[1-9][0-9]{0,9}$/.test(value) &&
-        Number(value) <= 2147483647
-    )
+  return typeof value === 'string' && /^[1-9][0-9]{0,9}$/.test(value) && Number(value) <= 2147483647
 }
 
 function ownedRequest(app, auth, requestId) {
+  if (!validId(requestId)) {
+    fail('INVALID_REQUEST_ID')
+  }
 
-    if (!validId(requestId)) {
-        fail('INVALID_REQUEST_ID')
-    }
+  const record = app.findRecordById('xui_trial_requests', requestId)
 
-    const record = app.findRecordById(
-        'xui_trial_requests',
-        requestId
-    )
+  if (record.getString('owner') !== auth.id) {
+    fail('ACCESS_DENIED')
+  }
 
-    if (
-        record.getString('owner') !== auth.id
-    ) {
-        fail('ACCESS_DENIED')
-    }
-
-    return record
+  return record
 }
 
 function readSnapshot(record) {
+  const snapshot = JSON.parse(record.getString('plan_snapshot'))
 
-    const snapshot = JSON.parse(
-        record.getString('plan_snapshot')
-    )
+  if (
+    !snapshot ||
+    typeof snapshot !== 'object' ||
+    Array.isArray(snapshot) ||
+    snapshot.version !== 1
+  ) {
+    fail('INVALID_PLAN_SNAPSHOT')
+  }
 
-    if (
-        !snapshot ||
-        typeof snapshot !== 'object' ||
-        Array.isArray(snapshot) ||
-        snapshot.version !== 1
-    ) {
-        fail('INVALID_PLAN_SNAPSHOT')
-    }
-
-    return snapshot
+  return snapshot
 }
 
 function loadContext(app, auth, requestId) {
+  const record = ownedRequest(app, auth, requestId)
 
-    const record = ownedRequest(
-        app,
-        auth,
-        requestId
-    )
+  const plan = app.findRecordById('xui_plans', record.getString('plan'))
 
-    const plan = app.findRecordById(
-        'xui_plans',
-        record.getString('plan')
-    )
+  const panel = app.findRecordById('xui_panels', record.getString('panel'))
 
-    const panel = app.findRecordById(
-        'xui_panels',
-        record.getString('panel')
-    )
+  const config = app.findFirstRecordByData('xui_panel_configuration', 'panel', panel.id)
 
-    const config = app.findFirstRecordByData(
-        'xui_panel_configuration',
-        'panel',
-        panel.id
-    )
+  const credential = app.findRecordById('xui_credentials', panel.getString('credential_ref'))
 
-    const credential = app.findRecordById(
-        'xui_credentials',
-        panel.getString('credential_ref')
-    )
+  const snapshot = readSnapshot(record)
 
-    const snapshot = readSnapshot(record)
+  if (
+    plan.getString('owner') !== auth.id ||
+    plan.getString('panel') !== panel.id ||
+    plan.getString('status') !== 'active' ||
+    !plan.getBool('is_test') ||
+    !plan.getBool('show_quick_test') ||
+    config.getString('visibility') !== 'active' ||
+    credential.getString('panel') !== panel.id ||
+    credential.getInt('key_version') !== 1 ||
+    snapshot.planUpdated !== plan.getString('updated') ||
+    snapshot.panelUpdated !== panel.getString('updated') ||
+    snapshot.configurationUpdated !== config.getString('updated') ||
+    snapshot.packageId !== plan.getString('remote_package_id') ||
+    snapshot.packageId !== record.getString('remote_package_id')
+  ) {
+    fail('TRIAL_CONFIGURATION_CHANGED')
+  }
 
-    if (
-        plan.getString('owner') !== auth.id ||
-        plan.getString('panel') !== panel.id ||
-        plan.getString('status') !== 'active' ||
-        !plan.getBool('is_test') ||
-        !plan.getBool('show_quick_test') ||
-        config.getString('visibility') !== 'active' ||
-        credential.getString('panel') !== panel.id ||
-        credential.getInt('key_version') !== 1 ||
-        snapshot.planUpdated !==
-            plan.getString('updated') ||
-        snapshot.panelUpdated !==
-            panel.getString('updated') ||
-        snapshot.configurationUpdated !==
-            config.getString('updated') ||
-        snapshot.packageId !==
-            plan.getString('remote_package_id') ||
-        snapshot.packageId !==
-            record.getString('remote_package_id')
-    ) {
-        fail('TRIAL_CONFIGURATION_CHANGED')
-    }
+  const timezone = config.getString('timezone')
 
-    const timezone = config.getString('timezone')
+  if (!/^[A-Za-z0-9_+/-]{1,100}$/.test(timezone)) {
+    fail('SERVER_TIMEZONE_REQUIRED')
+  }
 
-    if (
-        !/^[A-Za-z0-9_+/-]{1,100}$/.test(timezone)
-    ) {
-        fail('SERVER_TIMEZONE_REQUIRED')
-    }
+  const crypto = require(__hooks + '/xui_crypto.js')
 
-    const crypto = require(
-        __hooks + '/xui_crypto.js'
-    )
+  const decoded = crypto.decryptCredentials(credential.getString('ciphertext'), panel.id)
 
-    const decoded = crypto.decryptCredentials(
-        credential.getString('ciphertext'),
-        panel.id
-    )
+  const origin = panel.getString('base_url').replace(/\/+$/, '')
 
-    const origin = panel
-        .getString('base_url')
-        .replace(/\/+$/, '')
+  if (!/^https?:\/\/[^/?#]+$/.test(origin) || !/^[A-Za-z0-9_-]{1,255}$/.test(decoded.accessCode)) {
+    fail('INVALID_ENDPOINT')
+  }
 
-    if (
-        !/^https?:\/\/[^/?#]+$/.test(origin) ||
-        !/^[A-Za-z0-9_-]{1,255}$/.test(
-            decoded.accessCode
-        )
-    ) {
-        fail('INVALID_ENDPOINT')
-    }
+  return {
+    endpoint: origin + '/' + decoded.accessCode + '/',
 
-    return {
-        endpoint:
-            origin + '/' +
-            decoded.accessCode + '/',
+    apiKey: decoded.apiKey,
 
-        apiKey: decoded.apiKey,
+    allowHttp: origin.startsWith('http://'),
 
-        allowHttp:
-            origin.startsWith('http://'),
+    timezone,
 
-        timezone,
+    credentialId: credential.id,
 
-        credentialId: credential.id,
-
-        revision: JSON.stringify([
-            plan.getString('updated'),
-            panel.getString('updated'),
-            config.getString('updated'),
-            credential.id,
-            credential.getString('updated')
-        ])
-    }
+    revision: JSON.stringify([
+      plan.getString('updated'),
+      panel.getString('updated'),
+      config.getString('updated'),
+      credential.id,
+      credential.getString('updated'),
+    ]),
+  }
 }
 
 function transport(context) {
-
-    return {
-        endpoint: context.endpoint,
-        apiKey: context.apiKey,
-        allowHttp: context.allowHttp
-    }
+  return {
+    endpoint: context.endpoint,
+    apiKey: context.apiKey,
+    allowHttp: context.allowHttp,
+  }
 }
 
 function pendingResult(requestId) {
-
-    return {
-        success: false,
-        code: 'TRIAL_RECONCILIATION_REQUIRED',
-        requestId,
-        retryCreation: false
-    }
+  return {
+    success: false,
+    code: 'TRIAL_RECONCILIATION_REQUIRED',
+    requestId,
+    retryCreation: false,
+  }
 }
 
-function validateConfirmation(
-    result,
-    lineId,
-    snapshot
-) {
+function validateConfirmation(result, lineId, snapshot) {
+  if (
+    !result ||
+    result.success !== true ||
+    result.code !== 'TRIAL_CAT146_CONFIRMED' ||
+    result.connectionVerified !== true ||
+    !remoteId(lineId) ||
+    result.remoteLineId !== lineId ||
+    result.connections !== snapshot.connections ||
+    !Number.isInteger(result.expiresAt) ||
+    result.expiresAt <= Math.floor(Date.now() / 1000) ||
+    Math.abs(result.expiresAt - snapshot.expectedExpiry) > 120
+  ) {
+    return false
+  }
+
+  return ['ownerVerified', 'packageVerified', 'bouquetsVerified', 'outputsVerified'].every(
+    (field) => result[field] === true,
+  )
+}
+
+function finalize(app, auth, administratorId, requestId, confirmation) {
+  authorize(auth, administratorId)
+
+  let response
+
+  app.runInTransaction((tx) => {
+    const record = ownedRequest(tx, auth, requestId)
+
+    if (record.getString('status') !== 'uncertain') {
+      fail('INVALID_TRIAL_STATE')
+    }
+
+    const stored = readSnapshot(record)
+
+    if (!stored.cat146 || !stored.cat146Dispatch) {
+      fail('CAT146_DISPATCH_NOT_REGISTERED')
+    }
+
+    const lineId = record.getString('remote_line_id')
+
+    if (!validateConfirmation(confirmation, lineId, stored.cat146)) {
+      fail('CAT146_CONFIRMATION_FAILED')
+    }
+
+    const duplicates = tx.findRecordsByFilter(
+      'xui_trial_requests',
+      'panel = {:panel} && remote_line_id = {:line}',
+      '',
+      2,
+      0,
+      {
+        panel: record.getString('panel'),
+        line: lineId,
+      },
+    )
+
+    if (duplicates.some((item) => item.id !== record.id)) {
+      fail('REMOTE_LINE_ID_CONFLICT')
+    }
+
+    record.set('status', 'confirmed')
+
+    record.set('confirmed_expiry', confirmation.expiresAt)
+
+    record.set('confirmed_at', new Date().toISOString())
+
+    record.set('error_code', '')
+
+    tx.save(record)
+
+    response = {
+      success: true,
+      code: 'TRIAL_CAT146_CONFIRMED',
+      requestId: record.id,
+      remoteLineId: lineId,
+      expiresAt: confirmation.expiresAt,
+      connections: confirmation.connections,
+    }
+  })
+
+  return response
+}
+
+function consumeDispatch(app, auth, administratorId, requestId, revision) {
+  authorize(auth, administratorId)
+
+  let contract
+
+  app.runInTransaction((tx) => {
+    const record = ownedRequest(tx, auth, requestId)
+
+    if (record.getString('status') !== 'sending' || record.getString('remote_line_id')) {
+      fail('TRIAL_ALREADY_DISPATCHED')
+    }
+
+    const context = loadContext(tx, auth, requestId)
+
+    if (context.revision !== revision) {
+      fail('TRIAL_CONFIGURATION_CHANGED')
+    }
+
+    const stored = readSnapshot(record)
+
+    if (!stored.cat146 || stored.cat146Dispatch) {
+      fail('CAT146_DISPATCH_BLOCKED')
+    }
 
     if (
-        !result ||
-        result.success !== true ||
-        result.code !== 'TRIAL_CAT146_CONFIRMED' ||
-        result.connectionVerified !== true ||
-        !remoteId(lineId) ||
-        result.remoteLineId !== lineId ||
-        result.connections !== snapshot.connections ||
-        !Number.isInteger(result.expiresAt) ||
-        result.expiresAt <=
-            Math.floor(Date.now() / 1000) ||
-        Math.abs(
-            result.expiresAt -
-            snapshot.expectedExpiry
-        ) > 120
+      stored.cat146.expectedExpiry !== record.getInt('expected_expiry') ||
+      stored.cat146.packageId !== record.getString('remote_package_id') ||
+      stored.cat146.connections !== record.getInt('connections')
     ) {
-        return false
+      fail('CAT146_SNAPSHOT_MISMATCH')
     }
 
-    return [
-        'ownerVerified',
-        'packageVerified',
-        'bouquetsVerified',
-        'outputsVerified'
-    ].every(
-        field => result[field] === true
-    )
-}
-
-function finalize(
-    app,
-    auth,
-    administratorId,
-    requestId,
-    confirmation
-) {
-
-    authorize(auth, administratorId)
-
-    let response
-
-    app.runInTransaction((tx) => {
-
-        const record = ownedRequest(
-            tx,
-            auth,
-            requestId
-        )
-
-        if (
-            record.getString('status') !==
-                'uncertain'
-        ) {
-            fail('INVALID_TRIAL_STATE')
-        }
-
-        const stored = readSnapshot(record)
-
-        if (
-            !stored.cat146 ||
-            !stored.cat146Dispatch
-        ) {
-            fail('CAT146_DISPATCH_NOT_REGISTERED')
-        }
-
-        const lineId = record.getString(
-            'remote_line_id'
-        )
-
-        if (
-            !validateConfirmation(
-                confirmation,
-                lineId,
-                stored.cat146
-            )
-        ) {
-            fail('CAT146_CONFIRMATION_FAILED')
-        }
-
-        const duplicates = tx.findRecordsByFilter(
-            'xui_trial_requests',
-            'panel = {:panel} && remote_line_id = {:line}',
-            '',
-            2,
-            0,
-            {
-                panel: record.getString('panel'),
-                line: lineId
-            }
-        )
-
-        if (
-            duplicates.some(
-                item => item.id !== record.id
-            )
-        ) {
-            fail('REMOTE_LINE_ID_CONFLICT')
-        }
-
-        record.set('status', 'confirmed')
-
-        record.set(
-            'confirmed_expiry',
-            confirmation.expiresAt
-        )
-
-        record.set(
-            'confirmed_at',
-            new Date().toISOString()
-        )
-
-        record.set('error_code', '')
-
-        tx.save(record)
-
-        response = {
-            success: true,
-            code: 'TRIAL_CAT146_CONFIRMED',
-            requestId: record.id,
-            remoteLineId: lineId,
-            expiresAt: confirmation.expiresAt,
-            connections: confirmation.connections
-        }
-
-    })
-
-    return response
-}
-
-function consumeDispatch(
-    app,
-    auth,
-    administratorId,
-    requestId,
-    revision
-) {
-
-    authorize(auth, administratorId)
-
-    let contract
-
-    app.runInTransaction((tx) => {
-
-        const record = ownedRequest(
-            tx,
-            auth,
-            requestId
-        )
-
-        if (
-            record.getString('status') !== 'sending' ||
-            record.getString('remote_line_id')
-        ) {
-            fail('TRIAL_ALREADY_DISPATCHED')
-        }
-
-        const context = loadContext(
-            tx,
-            auth,
-            requestId
-        )
-
-        if (context.revision !== revision) {
-            fail('TRIAL_CONFIGURATION_CHANGED')
-        }
-
-        const stored = readSnapshot(record)
-
-        if (
-            !stored.cat146 ||
-            stored.cat146Dispatch
-        ) {
-            fail('CAT146_DISPATCH_BLOCKED')
-        }
-
-        if (
-            stored.cat146.expectedExpiry !==
-                record.getInt('expected_expiry') ||
-            stored.cat146.packageId !==
-                record.getString('remote_package_id') ||
-            stored.cat146.connections !==
-                record.getInt('connections')
-        ) {
-            fail('CAT146_SNAPSHOT_MISMATCH')
-        }
-
-        stored.cat146Dispatch = {
-            version: 1,
-            consumedAt: new Date().toISOString()
-        }
-
-        record.set(
-            'plan_snapshot',
-            stored
-        )
-
-        /*
-         * Persist uncertain BEFORE calling the remote
-         * transport. A process crash cannot authorize
-         * another automatic creation.
-         */
-
-        record.set('status', 'uncertain')
-
-        record.set(
-            'error_code',
-            'TRIAL_RECONCILIATION_REQUIRED'
-        )
-
-        tx.save(record)
-
-        contract = stored.cat146
-
-    })
-
-    return contract
-}
-
-function rejectBeforeRemoteSend(
-    app,
-    auth,
-    administratorId,
-    requestId
-) {
-
-    authorize(auth, administratorId)
-
-    let rejected = false
-
-    app.runInTransaction((tx) => {
-
-        const record = ownedRequest(
-            tx,
-            auth,
-            requestId
-        )
-
-        const stored = readSnapshot(record)
-
-        if (
-            record.getString('status') !== 'sending' ||
-            record.getString('remote_line_id') ||
-            stored.cat146Dispatch
-        ) {
-            return
-        }
-
-        record.set('status', 'rejected')
-
-        record.set(
-            'error_code',
-            'CAT146_PREPARATION_FAILED'
-        )
-
-        tx.save(record)
-
-        rejected = true
-
-    })
-
-    if (!rejected) {
-
-        return pendingResult(requestId)
-
+    stored.cat146Dispatch = {
+      version: 1,
+      consumedAt: new Date().toISOString(),
     }
 
-    return {
-        success: false,
-        code: 'CAT146_PREPARATION_FAILED',
-        requestId,
-        retryCreation: true
-    }
-}
-
-
-function executeReserved(
-    app,
-    auth,
-    administratorId,
-    requestId,
-    internalTransport
-) {
-
-    authorize(auth, administratorId)
+    record.set('plan_snapshot', stored)
 
     /*
-     * The transport must be supplied by trusted
-     * server-side integration, never by an HTTP body.
+     * Persist uncertain BEFORE calling the remote
+     * transport. A process crash cannot authorize
+     * another automatic creation.
      */
 
-    if (
-        typeof internalTransport !== 'function'
-    ) {
-        fail('CAT146_TRANSPORT_REQUIRED')
-    }
+    record.set('status', 'uncertain')
 
-    const record = ownedRequest(
-        app,
-        auth,
-        requestId
-    )
+    record.set('error_code', 'TRIAL_RECONCILIATION_REQUIRED')
 
-    if (
-        record.getString('status') !== 'pending'
-    ) {
-        fail('TRIAL_ALREADY_DISPATCHED')
-    }
+    tx.save(record)
 
-    const execution = require(
-        __hooks + '/xui_trial_execution.js'
-    )
+    contract = stored.cat146
+  })
 
-    const snapshots = require(
-        __hooks + '/xui_trial_cat146_snapshot.js'
-    )
+  return contract
+}
 
-    const context = loadContext(
-        app,
-        auth,
-        requestId
-    )
+function rejectBeforeRemoteSend(app, auth, administratorId, requestId) {
+  authorize(auth, administratorId)
 
-    const claimed = execution.claim(
-        app,
-        auth,
-        administratorId,
-        requestId
-    )
+  let rejected = false
 
-    const payload = {
-        ...transport(context),
+  app.runInTransaction((tx) => {
+    const record = ownedRequest(tx, auth, requestId)
 
-        packageId: claimed.packageId,
-
-        username: claimed.username,
-
-        password: claimed.password,
-
-        durationSeconds:
-            claimed.durationSeconds,
-
-        connections: claimed.connections,
-
-        timezone: context.timezone,
-
-        startedAt: claimed.startedAt
-    }
-
-    let contract
-
-    try {
-
-        const prepared = internalTransport({
-            operation: 'trial_cat146_prepare',
-            ...payload
-        })
-
-        if (
-            !prepared ||
-            prepared.success !== true ||
-            prepared.connectionVerified !== true ||
-            prepared.code !==
-                'CAT146_CONTRACT_PREPARED' ||
-            prepared.writeEnabled !== false ||
-            prepared.creationVerified !== false
-        ) {
-            fail('CAT146_PREPARATION_FAILED')
-        }
-
-        snapshots.persist(
-            app,
-            auth,
-            administratorId,
-            requestId,
-            prepared.snapshot
-        )
-
-        contract = consumeDispatch(
-            app,
-            auth,
-            administratorId,
-            requestId,
-            context.revision
-        )
-
-    } catch (_) {
-
-        return rejectBeforeRemoteSend(
-            app,
-            auth,
-            administratorId,
-            requestId
-        )
-
-    }
-
-    let dispatched
-
-    try {
-
-        dispatched = internalTransport({
-            operation: 'trial_cat146_dispatch',
-            ...payload,
-            requestId,
-            snapshot: contract
-        })
-
-    } catch (_) {
-
-        return pendingResult(requestId)
-
-    }
+    const stored = readSnapshot(record)
 
     if (
-        !dispatched ||
-        dispatched.success !== false ||
-        dispatched.dispatchState !== 'uncertain' ||
-        !remoteId(dispatched.remoteLineId)
+      record.getString('status') !== 'sending' ||
+      record.getString('remote_line_id') ||
+      stored.cat146Dispatch
     ) {
-
-        return pendingResult(requestId)
-
+      return
     }
 
-    execution.markUncertain(
-        app,
-        auth,
-        administratorId,
-        requestId,
-        dispatched.remoteLineId
-    )
+    record.set('status', 'rejected')
 
-    let confirmed
+    record.set('error_code', 'CAT146_PREPARATION_FAILED')
 
-    try {
+    tx.save(record)
 
-        confirmed = internalTransport({
-            operation: 'trial_cat146_confirm',
+    rejected = true
+  })
 
-            ...transport(context),
+  if (!rejected) {
+    return pendingResult(requestId)
+  }
 
-            remoteLineId:
-                dispatched.remoteLineId,
+  return {
+    success: false,
+    code: 'CAT146_PREPARATION_FAILED',
+    requestId,
+    retryCreation: true,
+  }
+}
 
-            username: claimed.username,
+function executeReserved(app, auth, administratorId, requestId, internalTransport) {
+  authorize(auth, administratorId)
 
-            password: claimed.password,
+  /*
+   * The transport must be supplied by trusted
+   * server-side integration, never by an HTTP body.
+   */
 
-            snapshot: contract
-        })
+  if (typeof internalTransport !== 'function') {
+    fail('CAT146_TRANSPORT_REQUIRED')
+  }
 
-        if (
-            !validateConfirmation(
-                confirmed,
-                dispatched.remoteLineId,
-                contract
-            )
-        ) {
+  const record = ownedRequest(app, auth, requestId)
 
-            return pendingResult(requestId)
+  if (record.getString('status') !== 'pending') {
+    fail('TRIAL_ALREADY_DISPATCHED')
+  }
 
-        }
+  const execution = require(__hooks + '/xui_trial_execution.js')
 
-        return finalize(
-            app,
-            auth,
-            administratorId,
-            requestId,
-            confirmed
-        )
+  const snapshots = require(__hooks + '/xui_trial_cat146_snapshot.js')
 
-    } catch (_) {
+  const context = loadContext(app, auth, requestId)
 
-        return pendingResult(requestId)
+  const claimed = execution.claim(app, auth, administratorId, requestId)
 
+  const payload = {
+    ...transport(context),
+
+    packageId: claimed.packageId,
+
+    username: claimed.username,
+
+    password: claimed.password,
+
+    durationSeconds: claimed.durationSeconds,
+
+    connections: claimed.connections,
+
+    timezone: context.timezone,
+
+    startedAt: claimed.startedAt,
+  }
+
+  let contract
+
+  try {
+    const prepared = internalTransport({
+      operation: 'trial_cat146_prepare',
+      ...payload,
+    })
+
+    if (
+      !prepared ||
+      prepared.success !== true ||
+      prepared.connectionVerified !== true ||
+      prepared.code !== 'CAT146_CONTRACT_PREPARED' ||
+      prepared.writeEnabled !== false ||
+      prepared.creationVerified !== false
+    ) {
+      fail('CAT146_PREPARATION_FAILED')
     }
+
+    snapshots.persist(app, auth, administratorId, requestId, prepared.snapshot)
+
+    contract = consumeDispatch(app, auth, administratorId, requestId, context.revision)
+  } catch (_) {
+    return rejectBeforeRemoteSend(app, auth, administratorId, requestId)
+  }
+
+  let dispatched
+
+  try {
+    dispatched = internalTransport({
+      operation: 'trial_cat146_dispatch',
+      ...payload,
+      requestId,
+      snapshot: contract,
+    })
+  } catch (_) {
+    return pendingResult(requestId)
+  }
+
+  if (
+    !dispatched ||
+    dispatched.success !== false ||
+    dispatched.dispatchState !== 'uncertain' ||
+    !remoteId(dispatched.remoteLineId)
+  ) {
+    return pendingResult(requestId)
+  }
+
+  execution.markUncertain(app, auth, administratorId, requestId, dispatched.remoteLineId)
+
+  let confirmed
+
+  try {
+    confirmed = internalTransport({
+      operation: 'trial_cat146_confirm',
+
+      ...transport(context),
+
+      remoteLineId: dispatched.remoteLineId,
+
+      username: claimed.username,
+
+      password: claimed.password,
+
+      snapshot: contract,
+    })
+
+    if (!validateConfirmation(confirmed, dispatched.remoteLineId, contract)) {
+      return pendingResult(requestId)
+    }
+
+    return finalize(app, auth, administratorId, requestId, confirmed)
+  } catch (_) {
+    return pendingResult(requestId)
+  }
 }
 
 module.exports = {
-    rejectBeforeRemoteSend,
+  rejectBeforeRemoteSend,
 
+  executeReserved,
 
-    executeReserved,
+  validateConfirmation,
 
-    validateConfirmation,
-
-    finalize
-
+  finalize,
 }

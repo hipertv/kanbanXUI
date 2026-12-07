@@ -1,4 +1,3 @@
-/* Home Page - Inventário e visualização do código original do projeto Gestor XUI / kanbanXUI */
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'

@@ -16,10 +16,10 @@ migrate(
       templates = new Collection({
         name: 'billing_templates',
         type: 'base',
-        listRule: "@request.auth.id = \"u4xy37nvq6o4gpz\"",
-        viewRule: "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+        listRule: '@request.auth.id = "u4xy37nvq6o4gpz"',
+        viewRule: '@request.auth.id = "u4xy37nvq6o4gpz"',
         createRule: null,
-        updateRule: "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+        updateRule: '@request.auth.id = "u4xy37nvq6o4gpz"',
         deleteRule: null,
         fields: [
           new TextField({ name: 'trigger', required: true }),
@@ -41,8 +41,8 @@ migrate(
       messages = new Collection({
         name: 'billing_messages',
         type: 'base',
-        listRule: "@request.auth.id = \"u4xy37nvq6o4gpz\"",
-        viewRule: "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+        listRule: '@request.auth.id = "u4xy37nvq6o4gpz"',
+        viewRule: '@request.auth.id = "u4xy37nvq6o4gpz"',
         createRule: null,
         updateRule: null,
         deleteRule: null,
@@ -63,7 +63,6 @@ migrate(
       app.save(messages)
     }
 
-
     function ensureField(col, name, kind, required) {
       let existing = null
 
@@ -74,22 +73,24 @@ migrate(
       if (existing) return
 
       if (kind === 'bool') {
-        col.fields.add(new BoolField({
-          name: name
-        }))
+        col.fields.add(
+          new BoolField({
+            name: name,
+          }),
+        )
       } else {
-        col.fields.add(new TextField({
-          name: name,
-          required: required === true
-        }))
+        col.fields.add(
+          new TextField({
+            name: name,
+            required: required === true,
+          }),
+        )
       }
     }
 
-    const adminRule = "@request.auth.id = \"u4xy37nvq6o4gpz\""
+    const adminRule = '@request.auth.id = "u4xy37nvq6o4gpz"'
 
-    templates = app.findCollectionByNameOrId(
-      'billing_templates'
-    )
+    templates = app.findCollectionByNameOrId('billing_templates')
 
     ensureField(templates, 'trigger', 'text', true)
     ensureField(templates, 'title', 'text', false)
@@ -104,9 +105,7 @@ migrate(
 
     app.save(templates)
 
-    messages = app.findCollectionByNameOrId(
-      'billing_messages'
-    )
+    messages = app.findCollectionByNameOrId('billing_messages')
 
     for (const field of [
       'dedupe_key',
@@ -119,7 +118,7 @@ migrate(
       'status',
       'error',
       'due_date',
-      'sent_at'
+      'sent_at',
     ]) {
       ensureField(messages, field, 'text', false)
     }
@@ -132,9 +131,7 @@ migrate(
 
     app.save(messages)
 
-    const credits = app.findCollectionByNameOrId(
-      'credit_transactions'
-    )
+    const credits = app.findCollectionByNameOrId('credit_transactions')
 
     credits.listRule = adminRule
     credits.viewRule = adminRule
@@ -144,22 +141,16 @@ migrate(
 
     app.save(credits)
 
-    const settings = app.findCollectionByNameOrId(
-      'settings'
-    )
+    const settings = app.findCollectionByNameOrId('settings')
 
-    const records = app.findRecordsByFilter(
-      settings.name, '', '', 100, 0
-    )
+    const records = app.findRecordsByFilter(settings.name, '', '', 100, 0)
 
     for (const rec of records) {
       rec.set('auto_sync_enabled', false)
       app.save(rec)
     }
 
-    templates = app.findCollectionByNameOrId(
-      'billing_templates'
-    )
+    templates = app.findCollectionByNameOrId('billing_templates')
 
     const defaults = [
       {

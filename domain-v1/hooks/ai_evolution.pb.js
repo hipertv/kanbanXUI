@@ -6,7 +6,7 @@
 routerAdd('POST', '/backend/v1/webhooks/evolution', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   let body = {}
@@ -153,7 +153,7 @@ routerAdd('POST', '/backend/v1/webhooks/evolution', (c) => {
 routerAdd('POST', '/backend/v1/automations/send', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   const authRecord = c.auth
@@ -290,7 +290,7 @@ routerAdd('POST', '/backend/v1/automations/send', (c) => {
 routerAdd('POST', '/backend/v1/automations/test', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   if (!c.auth) return c.json(401, { success: false, message: 'Não autorizado' })

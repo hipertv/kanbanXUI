@@ -6,25 +6,21 @@
 routerAdd('POST', '/backend/v1/checkout/card', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao desativada na visualizacao privada'
-  });
-
+    message: 'Operacao desativada na visualizacao privada',
+  })
 
   // Protecao administrativa de homologacao.
   if (!c.auth) {
     return c.json(401, {
       success: false,
-      message: 'Autenticacao obrigatoria'
+      message: 'Autenticacao obrigatoria',
     })
   }
 
-  if (
-    c.auth.collection().name !== 'users' ||
-    c.auth.id !== "u4xy37nvq6o4gpz"
-  ) {
+  if (c.auth.collection().name !== 'users' || c.auth.id !== 'u4xy37nvq6o4gpz') {
     return c.json(403, {
       success: false,
-      message: 'Acesso administrativo obrigatorio'
+      message: 'Acesso administrativo obrigatorio',
     })
   }
 

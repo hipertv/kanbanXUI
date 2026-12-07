@@ -51,8 +51,8 @@ migrate(
       const creditTransactions = new Collection({
         name: 'credit_transactions',
         type: 'base',
-        listRule: "@request.auth.id = \"u4xy37nvq6o4gpz\"",
-        viewRule: "@request.auth.id = \"u4xy37nvq6o4gpz\"",
+        listRule: '@request.auth.id = "u4xy37nvq6o4gpz"',
+        viewRule: '@request.auth.id = "u4xy37nvq6o4gpz"',
         createRule: null,
         updateRule: null,
         deleteRule: null,

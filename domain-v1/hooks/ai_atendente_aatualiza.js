@@ -1,4 +1,4 @@
-const { aiLlmChat } = require(__hooks + '/ai_llm_common.js');
+const { aiLlmChat } = require(__hooks + '/ai_llm_common.js')
 /// <reference path="../pb_data/types.d.ts" />
 /**
  * Atendente oficial da operação "A ATUALIZA" (Gestor SaaS IPTV).
@@ -583,4 +583,19 @@ function aiAaHandleMessage(opts) {
 
 // Rota de verificação manual de pagamento (painel/checkout conferem o Pix)
 
-module.exports = {aiAaBrand, aiAaPeriodGreeting, aiAaSystemPrompt, aiAaLookupByCredentials, aiAaClientContext, aiAaMpConfig, aiAaExtractCredentials, aiAaCreditsAmounts, aiAaCreateCreditsInvoice, aiAaReleaseTrial, aiAaCheckPaymentAndApplyCredits, aiAaToolInstructions, aiAaExecuteTool, aiAaHandleMessage};
+module.exports = {
+  aiAaBrand,
+  aiAaPeriodGreeting,
+  aiAaSystemPrompt,
+  aiAaLookupByCredentials,
+  aiAaClientContext,
+  aiAaMpConfig,
+  aiAaExtractCredentials,
+  aiAaCreditsAmounts,
+  aiAaCreateCreditsInvoice,
+  aiAaReleaseTrial,
+  aiAaCheckPaymentAndApplyCredits,
+  aiAaToolInstructions,
+  aiAaExecuteTool,
+  aiAaHandleMessage,
+}

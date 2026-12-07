@@ -18,7 +18,7 @@
 routerAdd('POST', '/backend/v1/atendimento/chat', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   const authRecord = c.auth
@@ -225,24 +225,20 @@ routerAdd('POST', '/backend/v1/atendimento/chat', (c) => {
 
 // Lista conversas do inbox (para a tela Atendimento)
 routerAdd('GET', '/backend/v1/atendimento/conversations', (c) => {
-  const { aiLlmChat } = require(__hooks + '/ai_llm_common.js');
-
+  const { aiLlmChat } = require(__hooks + '/ai_llm_common.js')
 
   // Protecao administrativa de homologacao.
   if (!c.auth) {
     return c.json(401, {
       success: false,
-      message: 'Autenticacao obrigatoria'
+      message: 'Autenticacao obrigatoria',
     })
   }
 
-  if (
-    c.auth.collection().name !== 'users' ||
-    c.auth.id !== "u4xy37nvq6o4gpz"
-  ) {
+  if (c.auth.collection().name !== 'users' || c.auth.id !== 'u4xy37nvq6o4gpz') {
     return c.json(403, {
       success: false,
-      message: 'Acesso administrativo obrigatorio'
+      message: 'Acesso administrativo obrigatorio',
     })
   }
 
@@ -274,7 +270,7 @@ routerAdd('GET', '/backend/v1/atendimento/conversations', (c) => {
 routerAdd('POST', '/backend/v1/atendimento/mark-read', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   if (!c.auth) return c.json(401, { success: false, message: 'Não autorizado' })

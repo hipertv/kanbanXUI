@@ -9,7 +9,7 @@
 routerAdd('POST', '/backend/v1/atendimento/audio', (c) => {
   return c.json(403, {
     success: false,
-    message: 'Operacao aguardando validacao'
+    message: 'Operacao aguardando validacao',
   })
 
   const authRecord = c.auth

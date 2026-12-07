@@ -9,7 +9,7 @@ const OPERATIONS = Object.freeze({
   reseller: 'get_user',
   packages: 'get_packages',
   bouquets: 'get_bouquets',
-  servers: 'get_servers'
+  servers: 'get_servers',
 })
 
 const LIST_ACTIONS = Object.freeze([
@@ -17,20 +17,17 @@ const LIST_ACTIONS = Object.freeze([
   'get_users',
   'get_packages',
   'get_bouquets',
-  'get_servers'
+  'get_servers',
 ])
 
 function validateBaseUrl(value) {
-
   if (typeof value !== 'string') {
     throw new Error('Invalid panel URL')
   }
 
   const url = value.trim().replace(/\/+$/, '')
 
-  const match = url.match(
-    /^https:\/\/([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?$/
-  )
+  const match = url.match(/^https:\/\/([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?$/)
 
   if (!match) {
     throw new Error('HTTPS panel origin required')
@@ -62,26 +59,17 @@ function validateBaseUrl(value) {
 }
 
 function encodeForm(fields) {
-
   const pairs = []
 
   for (const key of Object.keys(fields)) {
-
-    pairs.push(
-      encodeURIComponent(key) + '=' +
-      encodeURIComponent(String(fields[key]))
-    )
-
+    pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(fields[key])))
   }
 
   return pairs.join('&')
 }
 
 function buildRequest(panel, credentials, operation, params) {
-
-  if (!Object.prototype.hasOwnProperty.call(
-    OPERATIONS, operation
-  )) {
+  if (!Object.prototype.hasOwnProperty.call(OPERATIONS, operation)) {
     throw new Error('Operation not allowed')
   }
 
@@ -89,18 +77,13 @@ function buildRequest(panel, credentials, operation, params) {
     throw new Error('Invalid panel configuration')
   }
 
-  if (
-    panel.apiType !== 'admin' &&
-    panel.apiType !== 'reseller'
-  ) {
+  if (panel.apiType !== 'admin' && panel.apiType !== 'reseller') {
     throw new Error('Invalid API type')
   }
 
   if (
     typeof credentials.accessCode !== 'string' ||
-    !/^[A-Za-z0-9_-]{1,255}$/.test(
-      credentials.accessCode
-    )
+    !/^[A-Za-z0-9_-]{1,255}$/.test(credentials.accessCode)
   ) {
     throw new Error('Invalid access code')
   }
@@ -119,24 +102,18 @@ function buildRequest(panel, credentials, operation, params) {
 
   const fields = {
     action: action,
-    api_key: credentials.apiKey
+    api_key: credentials.apiKey,
   }
 
   const input = params || {}
 
   for (const key of Object.keys(input)) {
-
     if (!['id', 'start', 'limit'].includes(key)) {
       throw new Error('Unsupported parameter')
     }
-
   }
 
-  if (
-    operation === 'client' ||
-    operation === 'reseller'
-  ) {
-
+  if (operation === 'client' || operation === 'reseller') {
     const id = Number(input.id)
 
     if (!Number.isSafeInteger(id) || id < 1) {
@@ -147,26 +124,15 @@ function buildRequest(panel, credentials, operation, params) {
   }
 
   if (LIST_ACTIONS.includes(action)) {
-
     const start = Number(input.start || 0)
 
-    const limit = Number(
-      input.limit === undefined
-        ? 25 : input.limit
-    )
+    const limit = Number(input.limit === undefined ? 25 : input.limit)
 
-    if (
-      !Number.isSafeInteger(start) ||
-      start < 0
-    ) {
+    if (!Number.isSafeInteger(start) || start < 0) {
       throw new Error('Invalid pagination offset')
     }
 
-    if (
-      !Number.isSafeInteger(limit) ||
-      limit < 1 ||
-      limit > 100
-    ) {
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
       throw new Error('Invalid page size')
     }
 
@@ -175,100 +141,86 @@ function buildRequest(panel, credentials, operation, params) {
   }
 
   return {
-    url: origin + '/' +
-      credentials.accessCode + '/',
+    url: origin + '/' + credentials.accessCode + '/',
     method: 'POST',
     timeout: 10,
     headers: {
-      'Content-Type':
-        'application/x-www-form-urlencoded',
-      'Accept': 'application/json'
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
     },
-    body: encodeForm(fields)
+    body: encodeForm(fields),
   }
 }
 
 function classifyResponse(statusCode, payload, operation) {
-
   if (statusCode === 401 || statusCode === 403) {
     return {
       ok: false,
-      code: 'ACCESS_DENIED'
+      code: 'ACCESS_DENIED',
     }
   }
 
   if (statusCode === 429) {
     return {
       ok: false,
-      code: 'RATE_LIMITED'
+      code: 'RATE_LIMITED',
     }
   }
 
   if (statusCode !== 200) {
     return {
       ok: false,
-      code: 'UPSTREAM_HTTP_ERROR'
+      code: 'UPSTREAM_HTTP_ERROR',
     }
   }
 
   if (!payload || typeof payload !== 'object') {
     return {
       ok: false,
-      code: 'INVALID_RESPONSE'
+      code: 'INVALID_RESPONSE',
     }
   }
 
   if (payload.status === 'STATUS_NO_PERMISSIONS') {
     return {
       ok: false,
-      code: 'ACCESS_DENIED'
+      code: 'ACCESS_DENIED',
     }
   }
 
-  if (
-    payload.status === 'STATUS_SUCCESS' ||
-    payload.status === 'STATUS_SUCCESS_MULTI'
-  ) {
-
+  if (payload.status === 'STATUS_SUCCESS' || payload.status === 'STATUS_SUCCESS_MULTI') {
     return {
       ok: true,
-      code: 'SUCCESS'
+      code: 'SUCCESS',
     }
-
   }
 
   if (
-    Object.prototype.hasOwnProperty.call(
-      OPERATIONS, operation
-    ) &&
+    Object.prototype.hasOwnProperty.call(OPERATIONS, operation) &&
     LIST_ACTIONS.includes(OPERATIONS[operation]) &&
     Array.isArray(payload.data) &&
     payload.status === undefined &&
     payload.recordsTotal !== undefined &&
     payload.recordsTotal !== null &&
-    Number.isSafeInteger(
-      Number(payload.recordsTotal)
-    ) &&
+    Number.isSafeInteger(Number(payload.recordsTotal)) &&
     Number(payload.recordsTotal) >= 0
   ) {
-
     return {
       ok: true,
       code: 'SUCCESS',
       count: payload.data.length,
-      total: Number(payload.recordsTotal)
+      total: Number(payload.recordsTotal),
     }
-
   }
 
   return {
     ok: false,
-    code: 'XUI_RESPONSE_REJECTED'
+    code: 'XUI_RESPONSE_REJECTED',
   }
 }
 
 module.exports = {
   validateBaseUrl,
   buildRequest,
-  classifyResponse
+  classifyResponse,
 }

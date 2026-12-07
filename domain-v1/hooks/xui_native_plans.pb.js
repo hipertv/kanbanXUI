@@ -2,43 +2,27 @@ routerAdd(
   'POST',
   '/backend/v1/xui/plans',
   (e) => {
-
-    e.response.header().set(
-      'Cache-Control',
-      'no-store'
-    )
+    e.response.header().set('Cache-Control', 'no-store')
 
     if (!e.auth) {
-
       return e.json(401, {
-
         success: false,
 
-        code: 'AUTHENTICATION_REQUIRED'
-
+        code: 'AUTHENTICATION_REQUIRED',
       })
-
     }
 
     const adminId = 'u4xy37nvq6o4gpz'
 
-    if (
-      e.auth.collection().name !== 'users' ||
-      e.auth.id !== adminId
-    ) {
-
+    if (e.auth.collection().name !== 'users' || e.auth.id !== adminId) {
       return e.json(403, {
-
         success: false,
 
-        code: 'ACCESS_DENIED'
-
+        code: 'ACCESS_DENIED',
       })
-
     }
 
     const body = new DynamicModel({
-
       action: '',
 
       planId: '',
@@ -77,75 +61,55 @@ routerAdd(
 
       limit: 50,
 
-      offset: 0
-
+      offset: 0,
     })
 
     try {
-
       e.bindBody(body)
-
     } catch (_) {
-
       return e.json(400, {
-
         success: false,
 
-        code: 'INVALID_REQUEST'
-
+        code: 'INVALID_REQUEST',
       })
-
     }
 
-    const engine = require(
-      __hooks + '/xui_native_plans.js'
-    )
+    const engine = require(__hooks + '/xui_native_plans.js')
 
     try {
-
       if (body.action === 'list') {
+        const records = engine.listPlans(
+          e.app,
 
-        const records =
-          engine.listPlans(
+          e.auth,
 
-            e.app,
+          adminId,
 
-            e.auth,
+          body.limit,
 
-            adminId,
-
-            body.limit,
-
-            body.offset
-
-          )
+          body.offset,
+        )
 
         return e.json(200, {
-
           success: true,
 
           code: 'XUI_PLANS_OK',
 
           records,
 
-          count: records.length
-
+          count: records.length,
         })
-
       }
 
       if (body.action === 'save') {
-
         const input = {
-
           planId: body.planId,
 
           panelId: body.panelId,
 
           name: body.name,
 
-          remotePackageId:
-            body.remotePackageId,
+          remotePackageId: body.remotePackageId,
 
           status: body.status,
 
@@ -153,16 +117,13 @@ routerAdd(
 
           isTest: body.isTest,
 
-          showQuickTest:
-            body.showQuickTest,
+          showQuickTest: body.showQuickTest,
 
-          adultContent:
-            body.adultContent,
+          adultContent: body.adultContent,
 
           price: body.price,
 
-          hasCustomPrice:
-            body.hasCustomPrice,
+          hasCustomPrice: body.hasCustomPrice,
 
           myPrice: body.myPrice,
 
@@ -170,81 +131,59 @@ routerAdd(
 
           connections: body.connections,
 
-          durationValue:
-            body.durationValue,
+          durationValue: body.durationValue,
 
-          durationUnit:
-            body.durationUnit,
+          durationUnit: body.durationUnit,
 
-          templateText:
-            body.templateText
-
+          templateText: body.templateText,
         }
 
-        const plan =
-          engine.savePlan(
+        const plan = engine.savePlan(
+          e.app,
 
-            e.app,
+          e.auth,
 
-            e.auth,
+          adminId,
 
-            adminId,
-
-            input
-
-          )
+          input,
+        )
 
         return e.json(200, {
-
           success: true,
 
           code: 'XUI_PLAN_SAVED',
 
-          plan
-
+          plan,
         })
-
       }
 
       if (body.action === 'deactivate') {
+        const plan = engine.deactivatePlan(
+          e.app,
 
-        const plan =
-          engine.deactivatePlan(
+          e.auth,
 
-            e.app,
+          adminId,
 
-            e.auth,
-
-            adminId,
-
-            body.planId
-
-          )
+          body.planId,
+        )
 
         return e.json(200, {
-
           success: true,
 
           code: 'XUI_PLAN_DEACTIVATED',
 
-          plan
-
+          plan,
         })
-
       }
 
       return e.json(400, {
-
         success: false,
 
-        code: 'OPERATION_NOT_ALLOWED'
-
+        code: 'OPERATION_NOT_ALLOWED',
       })
-
     } catch (error) {
-
       const allowed = [
-
         'INVALID_REQUEST',
 
         'INVALID_TEXT',
@@ -289,45 +228,29 @@ routerAdd(
 
         'INVALID_CREDENTIAL_REFERENCE',
 
-        'ACCESS_DENIED'
-
+        'ACCESS_DENIED',
       ]
 
-      const message =
-        String(error.message || '')
+      const message = String(error.message || '')
 
-      const code =
-        allowed.includes(message)
-
-          ? message
-
-          : 'XUI_PLAN_OPERATION_FAILED'
+      const code = allowed.includes(message) ? message : 'XUI_PLAN_OPERATION_FAILED'
 
       const status =
-
         code === 'ACCESS_DENIED'
           ? 403
-
           : code === 'XUI_PLAN_OPERATION_FAILED'
             ? 500
-
             : code === 'XUI_CATALOGUE_UNAVAILABLE'
               ? 503
-
               : 400
 
       return e.json(status, {
-
         success: false,
 
-        code
-
+        code,
       })
-
     }
-
   },
 
-  $apis.bodyLimit(65536)
-
+  $apis.bodyLimit(65536),
 )

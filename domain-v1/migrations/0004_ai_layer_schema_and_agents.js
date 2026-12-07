@@ -34,42 +34,35 @@ function createBaseCollection(app, cfg) {
 
 migrate(
   (app) => {
+    // Adaptador experimental de registro local.
+    // Nao executa chamadas de IA.
+    function localAgentDefine(app, definition) {
+      const collection = app.findCollectionByNameOrId('local_ai_agents')
+      let record = null
+      try {
+        record = app.findFirstRecordByFilter('local_ai_agents', 'slug = {:slug}', {
+          slug: definition.slug,
+        })
+      } catch (_) {}
 
-// Adaptador experimental de registro local.
-// Nao executa chamadas de IA.
-function localAgentDefine(app, definition) {
-  const collection = app.findCollectionByNameOrId(
-    'local_ai_agents'
-  )
-  let record = null
-  try {
-    record = app.findFirstRecordByFilter(
-      'local_ai_agents',
-      'slug = {:slug}',
-      { slug: definition.slug }
-    )
-  } catch (_) {}
+      if (!record) {
+        record = new Record(collection)
+      }
 
-  if (!record) {
-    record = new Record(collection)
-  }
+      record.set('slug', definition.slug)
+      record.set('name', definition.name)
+      record.set('definition', definition)
+      app.save(record)
+    }
 
-  record.set('slug', definition.slug)
-  record.set('name', definition.name)
-  record.set('definition', definition)
-  app.save(record)
-}
-
-function localAgentDelete(app, slug) {
-  try {
-    const record = app.findFirstRecordByFilter(
-      'local_ai_agents',
-      'slug = {:slug}',
-      { slug: slug }
-    )
-    app.delete(record)
-  } catch (_) {}
-}
+    function localAgentDelete(app, slug) {
+      try {
+        const record = app.findFirstRecordByFilter('local_ai_agents', 'slug = {:slug}', {
+          slug: slug,
+        })
+        app.delete(record)
+      } catch (_) {}
+    }
 
     // ─────────────────────────────────────────────────────────────
     // 1. crm_leads — funil de vendas
@@ -267,21 +260,19 @@ function localAgentDelete(app, slug) {
         {
           name: 'slug',
           type: 'text',
-          required: true
+          required: true,
         },
         {
           name: 'name',
           type: 'text',
-          required: true
+          required: true,
         },
         {
           name: 'definition',
-          type: 'json'
-        }
+          type: 'json',
+        },
       ],
-      indexes: [
-        'CREATE UNIQUE INDEX idx_local_ai_agents_slug ON local_ai_agents (slug)'
-      ]
+      indexes: ['CREATE UNIQUE INDEX idx_local_ai_agents_slug ON local_ai_agents (slug)'],
     })
 
     app.save(localAgents)
@@ -386,42 +377,35 @@ function localAgentDelete(app, slug) {
     } catch (_) {}
   },
   (app) => {
+    // Adaptador experimental de registro local.
+    // Nao executa chamadas de IA.
+    function localAgentDefine(app, definition) {
+      const collection = app.findCollectionByNameOrId('local_ai_agents')
+      let record = null
+      try {
+        record = app.findFirstRecordByFilter('local_ai_agents', 'slug = {:slug}', {
+          slug: definition.slug,
+        })
+      } catch (_) {}
 
-// Adaptador experimental de registro local.
-// Nao executa chamadas de IA.
-function localAgentDefine(app, definition) {
-  const collection = app.findCollectionByNameOrId(
-    'local_ai_agents'
-  )
-  let record = null
-  try {
-    record = app.findFirstRecordByFilter(
-      'local_ai_agents',
-      'slug = {:slug}',
-      { slug: definition.slug }
-    )
-  } catch (_) {}
+      if (!record) {
+        record = new Record(collection)
+      }
 
-  if (!record) {
-    record = new Record(collection)
-  }
+      record.set('slug', definition.slug)
+      record.set('name', definition.name)
+      record.set('definition', definition)
+      app.save(record)
+    }
 
-  record.set('slug', definition.slug)
-  record.set('name', definition.name)
-  record.set('definition', definition)
-  app.save(record)
-}
-
-function localAgentDelete(app, slug) {
-  try {
-    const record = app.findFirstRecordByFilter(
-      'local_ai_agents',
-      'slug = {:slug}',
-      { slug: slug }
-    )
-    app.delete(record)
-  } catch (_) {}
-}
+    function localAgentDelete(app, slug) {
+      try {
+        const record = app.findFirstRecordByFilter('local_ai_agents', 'slug = {:slug}', {
+          slug: slug,
+        })
+        app.delete(record)
+      } catch (_) {}
+    }
 
     for (const slug of [
       'sdr-qualifier',

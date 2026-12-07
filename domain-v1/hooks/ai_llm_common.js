@@ -62,7 +62,7 @@ function aiLlmChatOpenaiShape(url, apiKey, model, opts) {
   const body = {
     model: model,
     messages: opts.systemPrompt
-      ? [{role: 'system', content: opts.systemPrompt}].concat(opts.messages)
+      ? [{ role: 'system', content: opts.systemPrompt }].concat(opts.messages)
       : opts.messages,
   }
   if (opts.maxTokens) body.max_tokens = opts.maxTokens
@@ -219,7 +219,6 @@ function aiLlmChat(opts) {
   }
 }
 
-
 module.exports = {
   aiLlmChat: aiLlmChat,
   aiLlmChatGemini: aiLlmChatGemini,
@@ -229,4 +228,4 @@ module.exports = {
   aiLlmNativeKey: aiLlmNativeKey,
   aiLlmNativeUrl: aiLlmNativeUrl,
   aiLlmStatus: aiLlmStatus,
-};
+}

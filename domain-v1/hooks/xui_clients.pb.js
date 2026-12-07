@@ -1,229 +1,126 @@
 routerAdd(
-    "POST",
-    "/backend/v1/xui/clients",
-    (e) => {
+  'POST',
+  '/backend/v1/xui/clients',
+  (e) => {
+    const administratorId = 'u4xy37nvq6o4gpz'
 
-        const administratorId =
-            "u4xy37nvq6o4gpz"
+    e.response.header().set('Cache-Control', 'no-store')
 
-        e.response.header().set(
-            "Cache-Control",
-            "no-store"
-        )
+    if (!e.auth || e.auth.collection().name !== 'users' || e.auth.id !== administratorId) {
+      return e.json(403, {
+        success: false,
+        code: 'ACCESS_DENIED',
+      })
+    }
 
-        if (
-            !e.auth ||
-            e.auth.collection().name !== "users" ||
-            e.auth.id !== administratorId
-        ) {
+    const body = e.requestInfo().body
 
-            return e.json(403, {
-                success: false,
-                code: "ACCESS_DENIED"
-            })
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return e.json(400, {
+        success: false,
+        code: 'INVALID_REQUEST',
+      })
+    }
 
-        }
+    const allowed = {
+      list: ['action', 'limit', 'offset'],
 
-        const body = e.requestInfo().body
+      detail: ['action', 'clientId'],
 
-        if (
-            !body ||
-            typeof body !== "object" ||
-            Array.isArray(body)
-        ) {
+      updateContact: ['action', 'clientId', 'contact'],
 
-            return e.json(400, {
-                success: false,
-                code: "INVALID_REQUEST"
-            })
+      renewalOptions: ['action', 'clientId', 'limit', 'offset'],
+    }
 
-        }
+    const action = body.action
 
-        const allowed = {
+    if (typeof action !== 'string' || !Object.prototype.hasOwnProperty.call(allowed, action)) {
+      return e.json(400, {
+        success: false,
+        code: 'CLIENT_ACTION_NOT_ALLOWED',
+        writeEnabled: false,
+      })
+    }
 
-            list: [
-                "action", "limit", "offset"
-            ],
+    if (!Object.keys(body).every((key) => allowed[action].includes(key))) {
+      return e.json(400, {
+        success: false,
+        code: 'REQUEST_FIELD_NOT_ALLOWED',
+      })
+    }
 
-            detail: [
-                "action", "clientId"
-            ],
+    const service = require(__hooks + '/xui_clients_service.js')
 
-            updateContact: [
-                "action", "clientId", "contact"
-            ],
+    const limit = body.limit === undefined ? 100 : body.limit
 
-            renewalOptions: [
-                "action", "clientId",
-                "limit", "offset"
-            ]
+    const offset = body.offset === undefined ? 0 : body.offset
 
-        }
+    try {
+      if (action === 'list') {
+        return e.json(200, service.listClients(e.app, e.auth, administratorId, limit, offset))
+      }
 
-        const action = body.action
+      if (action === 'detail') {
+        return e.json(200, {
+          success: true,
 
-        if (
-            typeof action !== "string" ||
-            !Object.prototype.hasOwnProperty.call(
-                allowed,
-                action
-            )
-        ) {
+          code: 'XUI_CLIENT_DETAIL_OK',
 
-            return e.json(400, {
-                success: false,
-                code: "CLIENT_ACTION_NOT_ALLOWED",
-                writeEnabled: false
-            })
-
-        }
-
-        if (
-            !Object.keys(body).every(
-                key => allowed[action].includes(key)
-            )
-        ) {
-
-            return e.json(400, {
-                success: false,
-                code: "REQUEST_FIELD_NOT_ALLOWED"
-            })
-
-        }
-
-        const service = require(
-            __hooks + "/xui_clients_service.js"
-        )
-
-        const limit =
-            body.limit === undefined ?
-            100 : body.limit
-
-        const offset =
-            body.offset === undefined ?
-            0 : body.offset
-
-        try {
-
-            if (action === "list") {
-
-                return e.json(
-                    200,
-                    service.listClients(
-                        e.app,
-                        e.auth,
-                        administratorId,
-                        limit,
-                        offset
-                    )
-                )
-
-            }
-
-            if (action === "detail") {
-
-                return e.json(200, {
-
-                    success: true,
-
-                    code: "XUI_CLIENT_DETAIL_OK",
-
-                    client: service.getClient(
-                        e.app,
-                        e.auth,
-                        administratorId,
-                        body.clientId
-                    )
-
-                })
-
-            }
-
-            if (action === "updateContact") {
-
-                return e.json(
-                    200,
-                    service.updateContact(
-                        e.app,
-                        e.auth,
-                        administratorId,
-                        body.clientId,
-                        body.contact
-                    )
-                )
-
-            }
-
-            if (action === "renewalOptions") {
-
-                return e.json(
-                    200,
-                    service.renewalOptions(
-                        e.app,
-                        e.auth,
-                        administratorId,
-                        body.clientId,
-                        limit,
-                        offset
-                    )
-                )
-
-            }
-
-        } catch (error) {
-
-            const raw = String(error)
-
-            const errors = [
-
-                "ACCESS_DENIED",
-                "INVALID_RECORD_ID",
-                "INVALID_PAGINATION",
-                "INVALID_CONTACT_INPUT",
-                "CONTACT_FIELD_NOT_ALLOWED",
-                "INVALID_CONTACT_FIELD",
-                "INVALID_NOTIFICATION_OPTION",
-                "INVALID_WHATSAPP",
-                "INVALID_EMAIL",
-                "WHATSAPP_REQUIRED_FOR_NOTIFICATIONS"
-
-            ]
-
-            const code = errors.find(
-                item =>
-                    raw === item ||
-                    raw === "Error: " + item
-            )
-
-            if (code) {
-
-                return e.json(
-                    code === "ACCESS_DENIED" ?
-                    403 : 400,
-                    {
-                        success: false,
-                        code
-                    }
-                )
-
-            }
-
-            return e.json(500, {
-                success: false,
-                code: "XUI_CLIENT_OPERATION_FAILED"
-            })
-
-        }
-
-        return e.json(400, {
-            success: false,
-            code: "CLIENT_ACTION_NOT_ALLOWED"
+          client: service.getClient(e.app, e.auth, administratorId, body.clientId),
         })
+      }
 
-    },
+      if (action === 'updateContact') {
+        return e.json(
+          200,
+          service.updateContact(e.app, e.auth, administratorId, body.clientId, body.contact),
+        )
+      }
 
-    $apis.requireAuth("users"),
+      if (action === 'renewalOptions') {
+        return e.json(
+          200,
+          service.renewalOptions(e.app, e.auth, administratorId, body.clientId, limit, offset),
+        )
+      }
+    } catch (error) {
+      const raw = String(error)
 
-    $apis.bodyLimit(32768)
+      const errors = [
+        'ACCESS_DENIED',
+        'INVALID_RECORD_ID',
+        'INVALID_PAGINATION',
+        'INVALID_CONTACT_INPUT',
+        'CONTACT_FIELD_NOT_ALLOWED',
+        'INVALID_CONTACT_FIELD',
+        'INVALID_NOTIFICATION_OPTION',
+        'INVALID_WHATSAPP',
+        'INVALID_EMAIL',
+        'WHATSAPP_REQUIRED_FOR_NOTIFICATIONS',
+      ]
 
+      const code = errors.find((item) => raw === item || raw === 'Error: ' + item)
+
+      if (code) {
+        return e.json(code === 'ACCESS_DENIED' ? 403 : 400, {
+          success: false,
+          code,
+        })
+      }
+
+      return e.json(500, {
+        success: false,
+        code: 'XUI_CLIENT_OPERATION_FAILED',
+      })
+    }
+
+    return e.json(400, {
+      success: false,
+      code: 'CLIENT_ACTION_NOT_ALLOWED',
+    })
+  },
+
+  $apis.requireAuth('users'),
+
+  $apis.bodyLimit(32768),
 )

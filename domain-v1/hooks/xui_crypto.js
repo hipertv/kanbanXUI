@@ -1,55 +1,33 @@
 // Gestor XUI - Native Integration
 // Internal credential encryption module.
 
-const KEY_FILE =
-  '/opt/gestor-saas-multiagente/domain-v1/' +
-  'xui-private/master.key'
+const KEY_FILE = '/opt/gestor-saas-multiagente/domain-v1/' + 'xui-private/master.key'
 
 function loadMasterKey() {
-
   const raw = $os.readFile(KEY_FILE)
   const key = toString(raw)
 
   if (key.length !== 32) {
-    throw new Error(
-      'Invalid XUI encryption key'
-    )
+    throw new Error('Invalid XUI encryption key')
   }
 
   return key
 }
 
 function encryptCredentials(input) {
-
   if (!input || typeof input !== 'object') {
-    throw new Error(
-      'Invalid credential structure'
-    )
+    throw new Error('Invalid credential structure')
   }
 
-  if (
-    typeof input.apiKey !== 'string' ||
-    input.apiKey.length < 1 ||
-    input.apiKey.length > 512
-  ) {
+  if (typeof input.apiKey !== 'string' || input.apiKey.length < 1 || input.apiKey.length > 512) {
     throw new Error('Invalid API key')
   }
 
-  if (
-    typeof input.accessCode !== 'string' ||
-    !/^[A-Za-z0-9_-]{1,255}$/.test(
-      input.accessCode
-    )
-  ) {
+  if (typeof input.accessCode !== 'string' || !/^[A-Za-z0-9_-]{1,255}$/.test(input.accessCode)) {
     throw new Error('Invalid access code')
   }
 
-  if (
-    typeof input.panelId !== 'string' ||
-    !/^[A-Za-z0-9_-]{1,64}$/.test(
-      input.panelId
-    )
-  ) {
+  if (typeof input.panelId !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(input.panelId)) {
     throw new Error('Invalid panel identifier')
   }
 
@@ -57,32 +35,20 @@ function encryptCredentials(input) {
     version: 1,
     panelId: input.panelId,
     apiKey: input.apiKey,
-    accessCode: input.accessCode
+    accessCode: input.accessCode,
   })
 
-  return $security.encrypt(
-    payload,
-    loadMasterKey()
-  )
+  return $security.encrypt(payload, loadMasterKey())
 }
 
 function decryptCredentials(ciphertext, panelId) {
-
-  if (
-    typeof ciphertext !== 'string' ||
-    !ciphertext
-  ) {
+  if (typeof ciphertext !== 'string' || !ciphertext) {
     throw new Error('Invalid encrypted data')
   }
 
-  const decoded = $security.decrypt(
-    ciphertext,
-    loadMasterKey()
-  )
+  const decoded = $security.decrypt(ciphertext, loadMasterKey())
 
-  const payload = JSON.parse(
-    toString(decoded)
-  )
+  const payload = JSON.parse(toString(decoded))
 
   if (
     payload.version !== 1 ||
@@ -90,18 +56,16 @@ function decryptCredentials(ciphertext, panelId) {
     typeof payload.apiKey !== 'string' ||
     typeof payload.accessCode !== 'string'
   ) {
-    throw new Error(
-      'Invalid credential payload'
-    )
+    throw new Error('Invalid credential payload')
   }
 
   return {
     apiKey: payload.apiKey,
-    accessCode: payload.accessCode
+    accessCode: payload.accessCode,
   }
 }
 
 module.exports = {
   encryptCredentials,
-  decryptCredentials
+  decryptCredentials,
 }
