@@ -1,0 +1,19 @@
+HTTP/1.1 200 OK
+Server: nginx
+Date: Mon, 30 Nov 2026 22:44:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 993
+Connection: keep-alive
+Accept-Ranges: bytes
+Cross-Origin-Opener-Policy: same-origin
+Last-Modified: Mon, 30 Nov 2026 21:31:49 GMT
+Vary: Origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+X-Xss-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: same-origin
+Cache-Control: no-store
+X-Gestor-Deployment: domain-v1
+
